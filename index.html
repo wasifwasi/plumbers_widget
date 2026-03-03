@@ -76,17 +76,15 @@
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      background: var(--bg-dark);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      background: transparent; /* remove outer background */
+      overflow: hidden;
+      padding: 0%; /* prevent scroll */
     }
 
+/* Fixed-size widget */
     .widget-container {
-      width: 100%;
-      max-width: 480px;
+      width: 480px;       /* match iframe width */
+      height: 760px;      /* match iframe height */
       background: var(--card-bg);
       backdrop-filter: blur(20px);
       border: 1px solid var(--card-border);
