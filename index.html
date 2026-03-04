@@ -439,6 +439,31 @@
       word-wrap: break-word;
     }
 
+    .minimize-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.1);
+      color: #94a3b8;
+      font-size: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+      line-height: 1;
+    }
+
+    .minimize-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
     /* Hidden audio element */
     #audioOutput {
       display: none;
@@ -603,6 +628,7 @@
 
   <div class="widget-container">
     <div class="gradient-bg"></div>
+    <button class="minimize-btn" id="minimizeBtn" title="Minimize">✕</button>
 
     <!-- Header -->
     <div class="header">
@@ -861,6 +887,14 @@
         await connect();
       }
     }
+
+    // Minimize button - notify parent to collapse widget
+    document.getElementById('minimizeBtn').addEventListener('click', () => {
+      if (pipecatClient) {
+        disconnect();
+      }
+      window.parent.postMessage({ type: 'plumber-widget-minimize' }, '*');
+    });
 
     // Clean up on page unload
     window.addEventListener('beforeunload', () => {
