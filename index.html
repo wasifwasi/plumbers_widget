@@ -698,6 +698,7 @@
     // State
     let isConnected = false;
     let pipecatClient = null;
+    let micStream = null;
     const audioElement = document.getElementById('audioOutput');
 
     // DOM Elements
@@ -843,6 +844,23 @@
           }
         });
 
+        // Acquire mic with browser-native noise suppression (requires HTTPS)
+        setTranscript("Initializing microphone...");
+        if (navigator.mediaDevices?.getUserMedia) {
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                noiseSuppression: true,
+                echoCancellation: true,
+                autoGainControl: true,
+              },
+            });
+          } catch (e) {
+            // Noise suppression unavailable, continue without it
+            console.warn("Noise suppression unavailable:", e);
+          }
+        }
+
         setTranscript("Initializing devices...");
         await client.initDevices();
 
@@ -878,6 +896,11 @@
         pipecatClient = null;
         updateUI(false);
       }
+      // Stop noise-suppressed mic stream
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
+        micStream = null;
+      }
     }
 
     async function toggleCall() {
@@ -900,6 +923,9 @@
     window.addEventListener('beforeunload', () => {
       if (pipecatClient) {
         pipecatClient.disconnect().catch(console.error);
+      }
+      if (micStream) {
+        micStream.getTracks().forEach(t => t.stop());
       }
     });
   </script>
